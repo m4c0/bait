@@ -6,6 +6,8 @@
 
 #include "poc-common.shd.h"
 
+#define SCR_RES 300
+
 static g3d_buffer_t   * g_buf_glb;
 static g3d_buffer_t   * g_buf_txt;
 static g3d_pipeline_t * g_ppl;
@@ -61,7 +63,8 @@ int g3d_frame(const g3d_frame_t * t) {
 }
 
 void g3d_resize(unsigned sw, unsigned sh) {
-  g_glb.win_sz = (float2) { sw, sh };
+  float asp = (float)sw / (float)sh;
+  g_glb.win_sz = (float2) { SCR_RES * asp, SCR_RES };
   g_txt_len = 0;
 }
 
