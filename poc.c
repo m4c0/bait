@@ -1,0 +1,72 @@
+#include "fnt.h"
+#include "g3d.h"
+
+#include <math.h>
+#include <stdlib.h>
+
+#include "poc-common.shd.h"
+
+static g3d_buffer_t   * g_buf_glb;
+static g3d_buffer_t   * g_buf_txt;
+static g3d_pipeline_t * g_ppl;
+
+static glb_t g_glb;
+
+static int g_txt_len = 0;
+
+int g3d_init(const g3d_init_t * t) {
+  g_ppl = t->new_pipeline(t->ptr, "poc", 1, 1);
+  if (!g_ppl) return 1;
+
+  g_buf_glb = t->new_buffer(t->ptr, sizeof(glb_t));
+  g_buf_txt = t->new_buffer(t->ptr, sizeof(txt_t) * 1024);
+
+  g_glb = (glb_t) { 0 };
+
+  return 0;
+}
+void g3d_deinit(void) {
+}
+
+// TODO: map/unmap equivalent
+static txt_t _fnt_buffer[1024];
+static void _fnt_draw(void * ptr, int x1, int y1, int x2, int y2) {
+  if (g_txt_len == 1024) return;
+  _fnt_buffer[g_txt_len++] = (txt_t) { { x1, y1 }, { x2, y2 } };
+}
+int g3d_frame(const g3d_frame_t * t) {
+  if (!g_txt_len) {
+    fnt_pen_t p;
+    fnt_pen_new(&p, _fnt_draw, NULL);
+    fnt_layout(&p, "Homi, isso funfou.", -1);
+
+    t->load_buffer(g_buf_txt, &_fnt_buffer, sizeof(txt_t) * g_txt_len);
+  }
+
+  g3d_frame_render_t rnd = {
+    .ptr       = t->ptr,
+    .pipeline  = g_ppl,
+    .buffers   = (g3d_buffer_t *[]) { g_buf_glb, g_buf_txt, 0 },
+    .samplers  = (g3d_sampler_t *[]) { 0 },
+    .textures  = (g3d_texture_t *[]) { 0 },
+    .instances = g_txt_len,
+  };
+  t->render(&rnd);
+
+  return 0;
+}
+
+void g3d_resize(unsigned sw, unsigned sh) {
+  g_glb.win_sz = (float2) { sw, sh };
+}
+
+void g3d_mouse_move(int x, int y) {}
+void g3d_mouse_down(int x, int y) {}
+void g3d_mouse_up(int x, int y) {}
+void g3d_mouse_cancel(int x, int y) {}
+
+void g3d_key(g3d_key_t key, int down) {}
+
+void g3d_scroll(float x, float y) {}
+
+void g3d_zoom(float z) {}

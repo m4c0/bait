@@ -1,0 +1,2 @@
+poc vert "out/poc.vert.dxil"
+poc frag "out/poc.frag.dxil"
