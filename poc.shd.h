@@ -46,6 +46,6 @@ fragment fs_out fs_main(vs_out vs IN) {
   d = smoothstep(3, 1, d);
 
   fs_out res;
-  res.colour = float4(1, 1, 1, d);
+  res.colour = float4(d, d, d, d);
   return res;
 }

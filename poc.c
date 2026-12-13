@@ -36,6 +36,7 @@ static void _fnt_draw(void * ptr, int x1, int y1, int x2, int y2) {
   if (g_txt_len == 1024) return;
   _fnt_buffer[g_txt_len++] = (txt_t) { { x1, y1 }, { x2, y2 } };
 }
+static int tmp = 0;
 int g3d_frame(const g3d_frame_t * t) {
   if (!g_txt_len) {
     fnt_pen_t p;
@@ -47,7 +48,10 @@ int g3d_frame(const g3d_frame_t * t) {
 
     t->load_buffer(g_buf_glb, &g_glb, sizeof(glb_t));
     t->load_buffer(g_buf_txt, &_fnt_buffer, sizeof(txt_t) * g_txt_len);
+    tmp = 0;
   }
+
+  if (tmp < g_txt_len * 10) tmp++;
 
   g3d_frame_render_t rnd = {
     .ptr       = t->ptr,
@@ -55,7 +59,7 @@ int g3d_frame(const g3d_frame_t * t) {
     .buffers   = (g3d_buffer_t *[]) { g_buf_glb, g_buf_txt, 0 },
     .samplers  = (g3d_sampler_t *[]) { 0 },
     .textures  = (g3d_texture_t *[]) { 0 },
-    .instances = g_txt_len,
+    .instances = 1 + tmp / 5,
   };
   t->render(&rnd);
 
