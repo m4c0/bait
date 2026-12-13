@@ -17,7 +17,14 @@ struct fs_out {
 
 vertex vs_out vs_main(B0 uint vid VID, uint iid IID) {
   float2 fp = float2(vid & 1, (vid >> 1) & 1);
-  float2 p = mix(b1[iid].a, b1[iid].b, fp) / b0[0].win_sz;
+
+  const float r = 2;
+  float2 p0 = b1[iid].a;
+  float2 p1 = b1[iid].b;
+  float2 aa = min(p0, p1) - 2;
+  float2 bb = max(p0, p1) + 2;
+
+  float2 p = mix(aa, bb, fp) / b0[0].win_sz;
 
   vs_out res;
   res.frag_pos = fp;
