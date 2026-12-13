@@ -15,7 +15,7 @@ static glb_t g_glb;
 static int g_txt_len = 0;
 
 int g3d_init(const g3d_init_t * t) {
-  g_ppl = t->new_pipeline(t->ptr, "poc", 1, 1);
+  g_ppl = t->new_pipeline(t->ptr, "poc", 2, 0);
   if (!g_ppl) return 1;
 
   g_buf_glb = t->new_buffer(t->ptr, sizeof(glb_t));
@@ -38,8 +38,12 @@ int g3d_frame(const g3d_frame_t * t) {
   if (!g_txt_len) {
     fnt_pen_t p;
     fnt_pen_new(&p, _fnt_draw, NULL);
+    p.x = 100;
+    p.y = 100;
+
     fnt_layout(&p, "Homi, isso funfou.", -1);
 
+    t->load_buffer(g_buf_glb, &g_glb, sizeof(glb_t));
     t->load_buffer(g_buf_txt, &_fnt_buffer, sizeof(txt_t) * g_txt_len);
   }
 
