@@ -9,6 +9,7 @@ StructuredBuffer<txt_t> b1 : register(t1);
 
 struct vs_out {
   float2 frag_pos LOC(0);
+  float4 aabb     LOC(1);
   float4 pos      POS;
 };
 struct fs_out {
@@ -29,12 +30,22 @@ vertex vs_out vs_main(B0 uint vid VID, uint iid IID) {
 
   vs_out res;
   res.frag_pos = fp;
+  res.aabb = float4(p0, p1);
   res.pos = float4(p * float2(1, -1), 0.0f, 1.0f);
   return res;
 }
 
 fragment fs_out fs_main(vs_out vs IN) {
+  float2 from = vs.aabb.xy;
+  float2 to   = vs.aabb.zw;
+  float2 p    = vs.frag_pos;
+
+  float2 pa = p - from;
+  float2 ba = to - from;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0, 1);
+  float d = length(pa - ba * h);
+
   fs_out res;
-  res.colour = float4(1, 1, 1, 1);
+  res.colour = float4(1, 1, 1, d);
   return res;
 }
