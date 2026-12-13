@@ -9,15 +9,15 @@ StructuredBuffer<txt_t> b1 : register(t1);
 
 struct vs_out {
   float2 pp  LOC(0);
-  int2   p0  LOC(1);
-  int2   p1  LOC(2);
+  float2 p0  LOC(1);
+  float2 p1  LOC(2);
   float4 pos POS;
 };
 struct fs_out {
   float4 colour TGT(0);
 };
 
-vertex vs_out vs_main(B0 uint vid VID, uint iid IID) {
+vertex vs_out vs_main(B0 B1 uint vid VID, uint iid IID) {
   float2 fp = float2(vid & 1, (vid >> 1) & 1);
 
   const float r = 10;
@@ -40,7 +40,7 @@ vertex vs_out vs_main(B0 uint vid VID, uint iid IID) {
 fragment fs_out fs_main(vs_out vs IN) {
   float2 pa = vs.pp - vs.p0;
   float2 ba = vs.p1 - vs.p0;
-  float h = clamp(dot(pa, ba) / dot(ba, ba), 0, 1);
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.f, 1.f);
   float d = length(pa - ba * h);
 
   d = smoothstep(3, 1, d);
