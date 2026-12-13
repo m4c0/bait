@@ -25,6 +25,7 @@ vertex vs_out vs_main(B0 uint vid VID, uint iid IID) {
   float2 bb = max(p0, p1) + 2;
 
   float2 p = mix(aa, bb, fp) / b0[0].win_sz;
+  p = p * 2 - 1;
 
   vs_out res;
   res.frag_pos = fp;

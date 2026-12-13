@@ -38,7 +38,7 @@ int g3d_frame(const g3d_frame_t * t) {
   if (!g_txt_len) {
     fnt_pen_t p;
     fnt_pen_new(&p, _fnt_draw, NULL);
-    p.x = 100;
+    p.x = 20;
     p.y = 100;
 
     fnt_layout(&p, "Homi, isso funfou.", -1);
