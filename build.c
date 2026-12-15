@@ -91,7 +91,7 @@ int main() {
   CLANG("-c", "-o", "out/app.o", "app-win.c");
 #endif
 
-  SHADER("poc");
+  SHADER("poc-sdf");
 
   RC("poc");
 
