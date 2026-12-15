@@ -326,10 +326,11 @@ static void * new_buffer(void * ptr, int size) {
 typedef struct d3d_txt_s {
   ID3D12DescriptorHeap * heap;
   ID3D12Resource       * texture;
+  ID3D12DescriptorHeap * rtv;
   ID3D12Resource       * upload;
   unsigned pitch;
 } d3d_txt_t;
-static void * new_texture(void * ptr, int w, int h) {
+static void * new_texture(void * ptr, int w, int h, int rnd_tgt) {
   d3d_txt_t * res = malloc(sizeof(d3d_txt_t));
 
   D3D12_DESCRIPTOR_HEAP_DESC td_desc = {
@@ -352,6 +353,7 @@ static void * new_texture(void * ptr, int w, int h) {
       .Count          = 1,
     },
   };
+  if (rnd_tgt) res_desc.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
   if (!COM_OK(d3d_device, CreateCommittedResource,
       &heap, D3D12_HEAP_FLAG_NONE, &res_desc, D3D12_RESOURCE_STATE_COPY_DEST, NULL, 
       &IID_ID3D12Resource, (void **)&res->texture)) return NULL;
@@ -366,28 +368,41 @@ static void * new_texture(void * ptr, int w, int h) {
   };
   COM(d3d_device, CreateShaderResourceView, res->texture, &srv_desc, d3d_get_cpu_desc(res->heap));
 
-  D3D12_PLACED_SUBRESOURCE_FOOTPRINT layout;
-  uint64_t sz;
-  COM(d3d_device, GetCopyableFootprints, &res_desc, 0, 1, 0, &layout, NULL, NULL, &sz);
-  res->pitch = layout.Footprint.RowPitch;
+  if (rnd_tgt) {
+    D3D12_DESCRIPTOR_HEAP_DESC desc = {
+      .NumDescriptors = 1,
+      .Type           = D3D12_DESCRIPTOR_HEAP_TYPE_RTV,
+    };
+    if (!COM_OK(d3d_device, CreateDescriptorHeap, &desc, &IID_ID3D12DescriptorHeap, (void **)&res->rtv)) return NULL;
 
-  heap = (D3D12_HEAP_PROPERTIES) {
-    .Type = D3D12_HEAP_TYPE_UPLOAD,
-  };
-  res_desc = (D3D12_RESOURCE_DESC) {
-    .Dimension        = D3D12_RESOURCE_DIMENSION_BUFFER,
-    .Layout           = D3D12_TEXTURE_LAYOUT_ROW_MAJOR,
-    .Width            = sz,
-    .Height           = 1,
-    .DepthOrArraySize = 1,
-    .MipLevels        = 1,
-    .SampleDesc       = (DXGI_SAMPLE_DESC) {
-      .Count          = 1,
-    },
-  };
-  if (!COM_OK(d3d_device, CreateCommittedResource,
-      &heap, D3D12_HEAP_FLAG_NONE, &res_desc, D3D12_RESOURCE_STATE_GENERIC_READ, NULL, 
-      &IID_ID3D12Resource, (void **)&res->upload)) return NULL;
+    res->upload = NULL;
+    res->pitch  = 0;
+  } else {
+    D3D12_PLACED_SUBRESOURCE_FOOTPRINT layout;
+    uint64_t sz;
+    COM(d3d_device, GetCopyableFootprints, &res_desc, 0, 1, 0, &layout, NULL, NULL, &sz);
+    res->pitch = layout.Footprint.RowPitch;
+
+    heap = (D3D12_HEAP_PROPERTIES) {
+      .Type = D3D12_HEAP_TYPE_UPLOAD,
+    };
+    res_desc = (D3D12_RESOURCE_DESC) {
+      .Dimension        = D3D12_RESOURCE_DIMENSION_BUFFER,
+      .Layout           = D3D12_TEXTURE_LAYOUT_ROW_MAJOR,
+      .Width            = sz,
+      .Height           = 1,
+      .DepthOrArraySize = 1,
+      .MipLevels        = 1,
+      .SampleDesc       = (DXGI_SAMPLE_DESC) {
+        .Count          = 1,
+      },
+    };
+    if (!COM_OK(d3d_device, CreateCommittedResource,
+          &heap, D3D12_HEAP_FLAG_NONE, &res_desc, D3D12_RESOURCE_STATE_GENERIC_READ, NULL, 
+          &IID_ID3D12Resource, (void **)&res->upload)) return NULL;
+
+    res->rtv = NULL;
+  }
 
   return res;
 }

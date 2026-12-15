@@ -10,7 +10,7 @@ typedef struct g3d_init_s {
   void * ptr;
   g3d_buffer_t * (*new_buffer)(void * ptr, int sz);
   g3d_sampler_t * (*new_sampler)(void * ptr, int linear);
-  g3d_texture_t * (*new_texture)(void * ptr, int w, int h);
+  g3d_texture_t * (*new_texture)(void * ptr, int w, int h, int rnd_tgt);
   g3d_pipeline_t * (*new_pipeline)(void * ptr, const char * shader, unsigned bufs, unsigned txts);
   const void * (*load_resource)(const char * name, const char * ext, unsigned * sz);
 } g3d_init_t;
