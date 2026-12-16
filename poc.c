@@ -12,6 +12,7 @@ static g3d_buffer_t   * g_buf_glb;
 static g3d_buffer_t   * g_buf_txt;
 static g3d_texture_t  * g_txt_ofs;
 static g3d_pipeline_t * g_ppl_sdf;
+static g3d_pipeline_t * g_ppl_scr;
 
 static glb_t g_glb;
 
@@ -20,6 +21,9 @@ static int g_txt_len = 0;
 int g3d_init(const g3d_init_t * t) {
   g_ppl_sdf = t->new_pipeline(t->ptr, "poc-sdf", 2, 0);
   if (!g_ppl_sdf) return 1;
+
+  g_ppl_scr = t->new_pipeline(t->ptr, "poc-scr", 0, 0);
+  if (!g_ppl_scr) return 1;
 
   g_buf_glb = t->new_buffer(t->ptr, sizeof(glb_t));
   g_buf_txt = t->new_buffer(t->ptr, sizeof(txt_t) * 1024);
@@ -57,9 +61,10 @@ int g3d_frame(const g3d_frame_t * t) {
 
   if (tmp < g_txt_len * 10) tmp++;
 
-  t->begin_target(t->ptr, NULL);
+  g3d_frame_render_t rnd;
 
-  g3d_frame_render_t rnd = {
+  t->begin_target(t->ptr, g_txt_ofs);
+  rnd = (g3d_frame_render_t) {
     .ptr       = t->ptr,
     .pipeline  = g_ppl_sdf,
     .buffers   = (g3d_buffer_t *[]) { g_buf_glb, g_buf_txt, 0 },
@@ -68,7 +73,18 @@ int g3d_frame(const g3d_frame_t * t) {
     .instances = 1 + tmp / 5,
   };
   t->render(&rnd);
+  t->end_target(t->ptr);
 
+  t->begin_target(t->ptr, NULL);
+  rnd = (g3d_frame_render_t) {
+    .ptr       = t->ptr,
+    .pipeline  = g_ppl_scr,
+    .buffers   = (g3d_buffer_t *[]) { 0 },
+    .samplers  = (g3d_sampler_t *[]) { 0 },
+    .textures  = (g3d_texture_t *[]) { 0 },
+    .instances = 1,
+  };
+  t->render(&rnd);
   t->end_target(t->ptr);
 
   return 0;

@@ -92,6 +92,7 @@ int main() {
 #endif
 
   SHADER("poc-sdf");
+  SHADER("poc-scr");
 
   RC("poc");
 
