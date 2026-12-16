@@ -375,6 +375,8 @@ static void * new_texture(void * ptr, int w, int h, int rnd_tgt) {
     };
     if (!COM_OK(d3d_device, CreateDescriptorHeap, &desc, &IID_ID3D12DescriptorHeap, (void **)&res->rtv)) return NULL;
 
+    COM(d3d_device, CreateRenderTargetView, res->texture, NULL, d3d_get_cpu_desc(res->rtv));
+
     res->upload = NULL;
     res->pitch  = 0;
   } else {
