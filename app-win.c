@@ -328,10 +328,12 @@ typedef struct d3d_txt_s {
   ID3D12Resource       * texture;
   ID3D12DescriptorHeap * rtv;
   ID3D12Resource       * upload;
-  unsigned pitch;
+  unsigned pitch, w, h;
 } d3d_txt_t;
 static void * new_texture(void * ptr, int w, int h, int rnd_tgt) {
   d3d_txt_t * res = malloc(sizeof(d3d_txt_t));
+  res->w = w;
+  res->h = h;
 
   D3D12_DESCRIPTOR_HEAP_DESC td_desc = {
     .NumDescriptors = 1,
@@ -566,11 +568,10 @@ static void begin_target(void * ptr, g3d_texture_t * t) {
   if (t) {
     d3d_cmd_transition_barrier(txt->texture, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
 
-    // TODO: store texture size or take as parameter
-    // D3D12_VIEWPORT vp = { 0, 0, 64, 64 };
-    // COM(d3d_cmd_list, RSSetViewports, 1, &vp);
-    // D3D12_RECT     sc = { 0, 0, 64, 64 };
-    // COM(d3d_cmd_list, RSSetScissorRects, 1, &sc);
+    D3D12_VIEWPORT vp = { 0, 0, txt->w, txt->h };
+    COM(d3d_cmd_list, RSSetViewports, 1, &vp);
+    D3D12_RECT     sc = { 0, 0, txt->w, txt->h };
+    COM(d3d_cmd_list, RSSetScissorRects, 1, &sc);
 
     D3D12_CPU_DESCRIPTOR_HANDLE rtv = d3d_get_cpu_desc(txt->rtv);
     COM(d3d_cmd_list, OMSetRenderTargets, 1, &rtv, FALSE, NULL);
