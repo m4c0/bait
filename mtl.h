@@ -3,6 +3,14 @@
 
 #include "g3d.h"
 
+@interface POCRenderFrame : NSObject
+@property (nonatomic,strong) id<MTLCommandBuffer> cb;
+@property (nonatomic,strong) id<MTLRenderCommandEncoder> enc;
+@property (nonatomic,strong) MTLRenderPassDescriptor * rpd;
+@end
+@implementation POCRenderFrame
+@end
+
 @interface POCStuff : NSObject
 @property (nonatomic,strong) NSMutableArray * objects;
 @property (nonatomic,strong) id<MTLDevice> device;
@@ -86,7 +94,7 @@ static void load_texture_file(g3d_texture_t * t, const char * name, unsigned w, 
   load_texture(t, [data bytes], w, h);
 }
 static void render(const g3d_frame_render_t * t) {
-  id<MTLRenderCommandEncoder> enc = t->ptr;
+  id<MTLRenderCommandEncoder> enc = ((POCRenderFrame *)t->ptr).enc;
   [enc setRenderPipelineState:t->pipeline];
   for (int i = 0; t->buffers[i]; i++) {
     [enc setVertexBuffer:t->buffers[i] offset:0 atIndex:i];
@@ -99,8 +107,20 @@ static void render(const g3d_frame_render_t * t) {
   [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4 instanceCount:t->instances];
 }
 static void begin_target(void * ptr, g3d_texture_t * txt) {
+  POCRenderFrame * rf = ptr;
+  if (txt) {
+    MTLRenderPassDescriptor * off = [MTLRenderPassDescriptor new];
+    off.colorAttachments[0].texture     = txt;
+    off.colorAttachments[0].loadAction  = MTLLoadActionClear;
+    off.colorAttachments[0].storeAction = MTLStoreActionStore;
+    rf.enc = [rf.cb renderCommandEncoderWithDescriptor:off];
+  } else {
+    rf.enc = [rf.cb renderCommandEncoderWithDescriptor:rf.rpd];
+  }
 }
 static void end_target(void * ptr) {
+  POCRenderFrame * rf = ptr;
+  [rf.enc endEncoding];
 }
 static const void * load_resource(const char * name, const char * ext, unsigned * sz) {
   return NULL;
@@ -130,10 +150,13 @@ static const void * load_resource(const char * name, const char * ext, unsigned 
   if (rpd == nil) return;
 
   id<MTLCommandBuffer> cb = [self.queue commandBuffer];
-  id<MTLRenderCommandEncoder> enc = [cb renderCommandEncoderWithDescriptor:rpd];
+
+  POCRenderFrame * ptr = [POCRenderFrame new];
+  ptr.cb  = cb;
+  ptr.rpd = rpd;
 
   g3d_frame_t api  = {
-    .ptr               = enc,
+    .ptr               = ptr,
     .load_buffer       = load_buffer,
     .load_texture      = load_texture,
     .load_texture_file = load_texture_file,
@@ -142,8 +165,6 @@ static const void * load_resource(const char * name, const char * ext, unsigned 
     .end_target        = end_target,
   };
   g3d_frame(&api);
-
-  [enc endEncoding];
 
   if (drawable) [cb presentDrawable:drawable];
   [cb commit];
