@@ -26,7 +26,7 @@ vertex vs_out vs_main(uint vid VID, uint iid IID) {
 
 fragment fs_out fs_main(T0 vs_out vs IN) {
   fs_out res;
-  res.colour = SMP(0, vs.frag_pos);
+  res.colour = mix(float4(0, 0.5, 0, 1), float4(1, 1, 0, 1), SMP(0, vs.frag_pos));
   return res;
 }
 
