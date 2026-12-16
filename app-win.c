@@ -558,8 +558,29 @@ static void load_texture_file(g3d_texture_t * t, const char * file, unsigned w, 
   load_texture(t, data, w, h);
 }
 
-static void begin_target(void * ptr, g3d_texture_t * txt) {
+static void begin_target(void * ptr, g3d_texture_t * t) {
   // TODO: assert if ptr is valid
+  // TODO: assert if ptr is empty (block re-entry)
+  d3d_txt_t * txt = *(d3d_txt_t **)ptr = (d3d_txt_t *)t;
+
+  if (t) {
+    d3d_cmd_transition_barrier(txt->texture, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
+
+    // TODO: store texture size or take as parameter
+    // D3D12_VIEWPORT vp = { 0, 0, 64, 64 };
+    // COM(d3d_cmd_list, RSSetViewports, 1, &vp);
+    // D3D12_RECT     sc = { 0, 0, 64, 64 };
+    // COM(d3d_cmd_list, RSSetScissorRects, 1, &sc);
+
+    D3D12_CPU_DESCRIPTOR_HANDLE rtv = d3d_get_cpu_desc(txt->rtv);
+    COM(d3d_cmd_list, OMSetRenderTargets, 1, &rtv, FALSE, NULL);
+
+    float colour[4] = { 0, 0, 0, 0 };
+    COM(d3d_cmd_list, ClearRenderTargetView, rtv, colour, 0, NULL);
+    COM(d3d_cmd_list, IASetPrimitiveTopology, D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    return;
+  }
+
   D3D12_VIEWPORT vp = { 0, 0, d3d_swc_w, d3d_swc_h };
   COM(d3d_cmd_list, RSSetViewports, 1, &vp);
   D3D12_RECT     sc = { 0, 0, d3d_swc_w, d3d_swc_h };
@@ -576,7 +597,13 @@ static void begin_target(void * ptr, g3d_texture_t * txt) {
 }
 static void end_target(void * ptr) {
   // TODO: assert if ptr is valid
-  d3d_cmd_transition_barrier(d3d_rt[d3d_frame_idx], D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
+  // TODO: clear after success
+  d3d_txt_t * txt = *(d3d_txt_t **)ptr;
+  if (txt) {
+    d3d_cmd_transition_barrier(txt->texture, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+  } else {
+    d3d_cmd_transition_barrier(d3d_rt[d3d_frame_idx], D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
+  }
 }
 
 static void render(const g3d_frame_render_t * t) {
