@@ -56,13 +56,16 @@ static g3d_sampler_t * new_sampler(void * ptr, int linear) {
   [d.objects addObject:res];
   return res;
 }
-static g3d_texture_t * new_texture(void * ptr, int w, int h) {
+static g3d_texture_t * new_texture(void * ptr, int w, int h, int rnd_tgt) {
   POCStuff * d = ptr;
 
   MTLTextureDescriptor * td = [MTLTextureDescriptor new];
   td.pixelFormat = MTLPixelFormatRGBA8Unorm; // TODO: non-RGBA
   td.width       = w;
   td.height      = h;
+
+  if (rnd_tgt) td.usage = MTLTextureUsageShaderRead | MTLTextureUsageRenderTarget;
+
   id<MTLTexture> res = [d.device newTextureWithDescriptor:td];
   [d.objects addObject:res];
   return res;
