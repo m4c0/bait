@@ -21,7 +21,7 @@
 #  if _WIN32
 #    define DEBUG "-gdwarf"
 #  else
-#    define DEBUG
+#    define DEBUG "-g"
 #  endif
 #endif
 

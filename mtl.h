@@ -98,6 +98,10 @@ static void render(const g3d_frame_render_t * t) {
   }
   [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4 instanceCount:t->instances];
 }
+static void begin_target(void * ptr, g3d_texture_t * txt) {
+}
+static void end_target(void * ptr) {
+}
 static const void * load_resource(const char * name, const char * ext, unsigned * sz) {
   return NULL;
 }
@@ -133,7 +137,9 @@ static const void * load_resource(const char * name, const char * ext, unsigned 
     .load_buffer       = load_buffer,
     .load_texture      = load_texture,
     .load_texture_file = load_texture_file,
+    .begin_target      = begin_target,
     .render            = render,
+    .end_target        = end_target,
   };
   g3d_frame(&api);
 
