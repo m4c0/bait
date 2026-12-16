@@ -30,7 +30,10 @@ typedef struct g3d_frame_s {
   void (*load_buffer)(g3d_buffer_t * buf, const void * data, unsigned sz);
   void (*load_texture)(g3d_texture_t * txt, const void * data, unsigned w, unsigned h);
   void (*load_texture_file)(g3d_texture_t * txt, const char * name, unsigned w, unsigned h);
+
+  void (*begin_target)(void * ptr, g3d_texture_t * txt);
   void (*render)(const g3d_frame_render_t * t);
+  void (*end_target)(void * ptr);
 } g3d_frame_t;
 int g3d_frame(const g3d_frame_t * t);
 

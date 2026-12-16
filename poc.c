@@ -57,6 +57,8 @@ int g3d_frame(const g3d_frame_t * t) {
 
   if (tmp < g_txt_len * 10) tmp++;
 
+  t->begin_target(t->ptr, NULL);
+
   g3d_frame_render_t rnd = {
     .ptr       = t->ptr,
     .pipeline  = g_ppl_sdf,
@@ -66,6 +68,8 @@ int g3d_frame(const g3d_frame_t * t) {
     .instances = 1 + tmp / 5,
   };
   t->render(&rnd);
+
+  t->end_target(t->ptr);
 
   return 0;
 }

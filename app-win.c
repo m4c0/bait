@@ -558,6 +558,27 @@ static void load_texture_file(g3d_texture_t * t, const char * file, unsigned w, 
   load_texture(t, data, w, h);
 }
 
+static void begin_target(void * ptr, g3d_texture_t * txt) {
+  // TODO: assert if ptr is valid
+  D3D12_VIEWPORT vp = { 0, 0, d3d_swc_w, d3d_swc_h };
+  COM(d3d_cmd_list, RSSetViewports, 1, &vp);
+  D3D12_RECT     sc = { 0, 0, d3d_swc_w, d3d_swc_h };
+  COM(d3d_cmd_list, RSSetScissorRects, 1, &sc);
+
+  d3d_cmd_transition_barrier(d3d_rt[d3d_frame_idx], D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
+
+  D3D12_CPU_DESCRIPTOR_HANDLE rtv = d3d_get_rtv_cpu_desc(d3d_frame_idx);
+  COM(d3d_cmd_list, OMSetRenderTargets, 1, &rtv, FALSE, NULL);
+
+  float colour[] = { 0.2, 0.3, 0.4, 0 };
+  COM(d3d_cmd_list, ClearRenderTargetView, rtv, colour, 0, NULL);
+  COM(d3d_cmd_list, IASetPrimitiveTopology, D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
+}
+static void end_target(void * ptr) {
+  // TODO: assert if ptr is valid
+  d3d_cmd_transition_barrier(d3d_rt[d3d_frame_idx], D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
+}
+
 static void render(const g3d_frame_render_t * t) {
   d3d_pipeline_t * ppl = t->pipeline;
   
@@ -601,30 +622,17 @@ int d3d_frame(void) {
   COM_CHK(d3d_cmd_alloc, Reset);
   COM_CHK(d3d_cmd_list, Reset, d3d_cmd_alloc, NULL);
 
-  D3D12_VIEWPORT vp = { 0, 0, d3d_swc_w, d3d_swc_h };
-  COM(d3d_cmd_list, RSSetViewports, 1, &vp);
-  D3D12_RECT     sc = { 0, 0, d3d_swc_w, d3d_swc_h };
-  COM(d3d_cmd_list, RSSetScissorRects, 1, &sc);
-
-  d3d_cmd_transition_barrier(d3d_rt[d3d_frame_idx], D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
-
-  D3D12_CPU_DESCRIPTOR_HANDLE rtv = d3d_get_rtv_cpu_desc(d3d_frame_idx);
-  COM(d3d_cmd_list, OMSetRenderTargets, 1, &rtv, FALSE, NULL);
-
-  float colour[] = { 0.2, 0.3, 0.4, 0 };
-  COM(d3d_cmd_list, ClearRenderTargetView, rtv, colour, 0, NULL);
-  COM(d3d_cmd_list, IASetPrimitiveTopology, D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
-
+  d3d_txt_t * current_target = NULL;
   g3d_frame_t api = {
-    .ptr               = NULL,
+    .ptr               = &current_target,
     .load_buffer       = load_buffer,
     .load_texture      = load_texture,
     .load_texture_file = load_texture_file,
+    .begin_target      = begin_target,
+    .end_target        = end_target,
     .render            = render,
   };
   g3d_frame(&api);
-
-  d3d_cmd_transition_barrier(d3d_rt[d3d_frame_idx], D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
 
   COM_CHK(d3d_cmd_list, Close);
 
