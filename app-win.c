@@ -581,7 +581,7 @@ static void begin_target(void * ptr, g3d_texture_t * t) {
     // slower as a result; but will still clear to the desired value.
     float colour[4] = { 0, 0, 0, 0 };
     COM(d3d_cmd_list, ClearRenderTargetView, rtv, colour, 0, NULL);
-    COM(d3d_cmd_list, IASetPrimitiveTopology, D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    COM(d3d_cmd_list, IASetPrimitiveTopology, D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
     return;
   }
 
