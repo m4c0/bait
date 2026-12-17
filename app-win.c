@@ -341,6 +341,12 @@ static void * new_texture(void * ptr, int w, int h, int rnd_tgt) {
   };
   if (!COM_OK(d3d_device, CreateDescriptorHeap, &td_desc, &IID_ID3D12DescriptorHeap, (void **)&res->heap)) return NULL; 
 
+  D3D12_RESOURCE_STATES res_state = D3D12_RESOURCE_STATE_COPY_DEST;
+  D3D12_CLEAR_VALUE res_clear = {
+    .Format = DXGI_FORMAT_R8G8B8A8_UNORM,
+    .Color = { 0, 0, 0, 0 },
+  };
+
   D3D12_HEAP_PROPERTIES heap = {
     .Type = D3D12_HEAP_TYPE_DEFAULT,
   };
@@ -355,9 +361,12 @@ static void * new_texture(void * ptr, int w, int h, int rnd_tgt) {
       .Count          = 1,
     },
   };
-  if (rnd_tgt) res_desc.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
+  if (rnd_tgt) {
+    res_desc.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
+    res_state      = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+  }
   if (!COM_OK(d3d_device, CreateCommittedResource,
-      &heap, D3D12_HEAP_FLAG_NONE, &res_desc, D3D12_RESOURCE_STATE_COPY_DEST, NULL, 
+      &heap, D3D12_HEAP_FLAG_NONE, &res_desc, res_state, &res_clear, 
       &IID_ID3D12Resource, (void **)&res->texture)) return NULL;
 
   D3D12_SHADER_RESOURCE_VIEW_DESC srv_desc = {
@@ -576,10 +585,7 @@ static void begin_target(void * ptr, g3d_texture_t * t) {
     D3D12_CPU_DESCRIPTOR_HANDLE rtv = d3d_get_cpu_desc(txt->rtv);
     COM(d3d_cmd_list, OMSetRenderTargets, 1, &rtv, FALSE, NULL);
 
-    // ID3D12CommandList::ClearRenderTargetView: The application did not pass
-    // any clear value to resource creation. The clear operation is typically
-    // slower as a result; but will still clear to the desired value.
-    float colour[4] = { 0, 0, 0, 0 };
+    float colour[4] = { 0 };
     COM(d3d_cmd_list, ClearRenderTargetView, rtv, colour, 0, NULL);
     COM(d3d_cmd_list, IASetPrimitiveTopology, D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
     return;
@@ -595,7 +601,7 @@ static void begin_target(void * ptr, g3d_texture_t * t) {
   D3D12_CPU_DESCRIPTOR_HANDLE rtv = d3d_get_rtv_cpu_desc(d3d_frame_idx);
   COM(d3d_cmd_list, OMSetRenderTargets, 1, &rtv, FALSE, NULL);
 
-  float colour[] = { 0.2, 0.3, 0.4, 0 };
+  float colour[4] = { 0 };
   COM(d3d_cmd_list, ClearRenderTargetView, rtv, colour, 0, NULL);
   COM(d3d_cmd_list, IASetPrimitiveTopology, D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 }

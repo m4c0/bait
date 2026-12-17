@@ -1,10 +1,13 @@
 #include "poc-common.shd.h"
 
 #if HLSL
-Texture2D<float4> t0 : register(t0);
-SamplerState      s0 : register(s0);
+StructuredBuffer<glb_t> b0 : register(t0);
+
+Texture2D<float4> t1 : register(t1);
+SamplerState      s1 : register(s1);
 #endif
-#define T0 B(texture2d<float> t0 [[texture(0)]]) B(sampler s0 [[sampler(0)]])
+#define B0 B(const device glb_t * b0)
+#define T1 B(texture2d<float> t1 [[texture(0)]]) B(sampler s1 [[sampler(0)]])
 
 struct vs_out {
   float2 frag_pos LOC(0);
@@ -14,9 +17,10 @@ struct fs_out {
   float4 colour TGT(0);
 };
 
-vertex vs_out vs_main(uint vid VID, uint iid IID) {
+vertex vs_out vs_main(B0 uint vid VID, uint iid IID) {
   float2 fp = float2(vid & 1, (vid >> 1) & 1);
   float2 p = fp * 2 - 1;
+  p.x *= b0[0].win_sz.y / b0[0].win_sz.x;
 
   vs_out res;
   res.frag_pos = fp;
@@ -24,9 +28,9 @@ vertex vs_out vs_main(uint vid VID, uint iid IID) {
   return res;
 }
 
-fragment fs_out fs_main(T0 vs_out vs IN) {
+fragment fs_out fs_main(T1 vs_out vs IN) {
   fs_out res;
-  res.colour = mix(float4(0, 0.5, 0, 1), float4(1, 1, 0, 1), SMP(0, vs.frag_pos));
+  res.colour = mix(float4(0, 0.5, 0, 1), float4(1, 1, 0, 1), SMP(1, vs.frag_pos));
   return res;
 }
 
