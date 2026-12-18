@@ -62,7 +62,7 @@ int g3d_frame(const g3d_frame_t * t) {
     tmp = 0;
   }
 
-  if (tmp < g_txt_len * 10) tmp++;
+  if (tmp < g_txt_len * 5) tmp++;
 
   g3d_frame_render_t rnd;
 
@@ -73,7 +73,7 @@ int g3d_frame(const g3d_frame_t * t) {
     .buffers   = (g3d_buffer_t *[]) { g_buf_txt, 0 },
     .samplers  = (g3d_sampler_t *[]) { 0 },
     .textures  = (g3d_texture_t *[]) { 0 },
-    .instances = 1 + tmp / 5,
+    .instances = tmp / 5,
   };
   t->render(&rnd);
   t->end_target(t->ptr);
