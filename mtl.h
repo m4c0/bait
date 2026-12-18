@@ -57,8 +57,8 @@ static g3d_pipeline_t * new_pipeline(void * ptr, const char * shader, unsigned b
   pd.colorAttachments[0].pixelFormat = MTLPixelFormatRGBA8Unorm;
   pd.colorAttachments[0].blendingEnabled = true;
 
-  if (sdf_blend) set_pipeline_blend_classic(pd);
-  else           set_pipeline_blend_sdf(pd);
+  if (sdf_blend) set_pipeline_blend_sdf(pd);
+  else           set_pipeline_blend_classic(pd);
 
   id<MTLRenderPipelineState> res = [d.device newRenderPipelineStateWithDescriptor:pd error:&err];
   if (err) return (NSLog(@"Error creating pipeline: %@", err), nil);
