@@ -25,7 +25,22 @@ static g3d_buffer_t * new_buffer(void * ptr, int sz) {
   [d.objects addObject:res];
   return res;
 }
-static g3d_pipeline_t * new_pipeline(void * ptr, const char * shader, unsigned bufs, unsigned txts) {
+
+static void set_pipeline_blend_classic(MTLRenderPipelineDescriptor * pd) {
+  pd.colorAttachments[0].sourceRGBBlendFactor = MTLBlendFactorSourceAlpha;
+  pd.colorAttachments[0].destinationRGBBlendFactor = MTLBlendFactorOneMinusSourceAlpha;
+  pd.colorAttachments[0].sourceAlphaBlendFactor = MTLBlendFactorOne;
+  pd.colorAttachments[0].destinationAlphaBlendFactor = MTLBlendFactorOneMinusSourceAlpha;
+}
+static void set_pipeline_blend_sdf(MTLRenderPipelineDescriptor * pd) {
+  pd.colorAttachments[0].sourceRGBBlendFactor = MTLBlendFactorOne;
+  pd.colorAttachments[0].destinationRGBBlendFactor = MTLBlendFactorOne;
+  pd.colorAttachments[0].rgbBlendOperation = MTLBlendOperationMax;
+  pd.colorAttachments[0].sourceAlphaBlendFactor = MTLBlendFactorOne;
+  pd.colorAttachments[0].destinationAlphaBlendFactor = MTLBlendFactorOne;
+  pd.colorAttachments[0].alphaBlendOperation = MTLBlendOperationMax;
+}
+static g3d_pipeline_t * new_pipeline(void * ptr, const char * shader, unsigned bufs, unsigned txts, unsigned sdf_blend) {
   POCStuff * d = ptr;
 
   NSString * lib_name = [NSString stringWithFormat:@"%s", shader];
@@ -41,10 +56,10 @@ static g3d_pipeline_t * new_pipeline(void * ptr, const char * shader, unsigned b
   pd.fragmentFunction = [lib newFunctionWithName:@"fs_main"];
   pd.colorAttachments[0].pixelFormat = MTLPixelFormatRGBA8Unorm;
   pd.colorAttachments[0].blendingEnabled = true;
-  pd.colorAttachments[0].sourceRGBBlendFactor = MTLBlendFactorSourceAlpha;
-  pd.colorAttachments[0].destinationRGBBlendFactor = MTLBlendFactorOneMinusSourceAlpha;
-  pd.colorAttachments[0].sourceAlphaBlendFactor = MTLBlendFactorOne;
-  pd.colorAttachments[0].destinationAlphaBlendFactor = MTLBlendFactorOneMinusSourceAlpha;
+
+  if (sdf_blend) set_pipeline_blend_classic(pd);
+  else           set_pipeline_blend_sdf(pd);
+
   id<MTLRenderPipelineState> res = [d.device newRenderPipelineStateWithDescriptor:pd error:&err];
   if (err) return (NSLog(@"Error creating pipeline: %@", err), nil);
 

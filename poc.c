@@ -20,10 +20,10 @@ static glb_t g_glb;
 static int g_txt_len = 0;
 
 int g3d_init(const g3d_init_t * t) {
-  g_ppl_sdf = t->new_pipeline(t->ptr, "poc-sdf", 1, 0);
+  g_ppl_sdf = t->new_pipeline(t->ptr, "poc-sdf", 1, 0, 1);
   if (!g_ppl_sdf) return 1;
 
-  g_ppl_scr = t->new_pipeline(t->ptr, "poc-scr", 1, 1);
+  g_ppl_scr = t->new_pipeline(t->ptr, "poc-scr", 1, 1, 0);
   if (!g_ppl_scr) return 1;
 
   g_buf_glb = t->new_buffer(t->ptr, sizeof(glb_t));

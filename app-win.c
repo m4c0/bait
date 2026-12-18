@@ -247,11 +247,28 @@ static void * d3d_shader(const char * base, const char * ext, unsigned * sz) {
   return ptr;
 }
 
+static void d3d_blend_state_classic(D3D12_GRAPHICS_PIPELINE_STATE_DESC * desc) {
+  desc->BlendState.RenderTarget[0].SrcBlend              = D3D12_BLEND_SRC_ALPHA;
+  desc->BlendState.RenderTarget[0].DestBlend             = D3D12_BLEND_INV_SRC_ALPHA;
+  desc->BlendState.RenderTarget[0].BlendOp               = D3D12_BLEND_OP_ADD;
+  desc->BlendState.RenderTarget[0].SrcBlendAlpha         = D3D12_BLEND_ONE;
+  desc->BlendState.RenderTarget[0].DestBlendAlpha        = D3D12_BLEND_INV_SRC_ALPHA;
+  desc->BlendState.RenderTarget[0].BlendOpAlpha          = D3D12_BLEND_OP_ADD;
+}
+static void d3d_blend_state_sdf(D3D12_GRAPHICS_PIPELINE_STATE_DESC * desc) {
+  desc->BlendState.RenderTarget[0].SrcBlend              = D3D12_BLEND_ONE;
+  desc->BlendState.RenderTarget[0].DestBlend             = D3D12_BLEND_ONE;
+  desc->BlendState.RenderTarget[0].BlendOp               = D3D12_BLEND_OP_MAX;
+  desc->BlendState.RenderTarget[0].SrcBlendAlpha         = D3D12_BLEND_ONE;
+  desc->BlendState.RenderTarget[0].DestBlendAlpha        = D3D12_BLEND_ONE;
+  desc->BlendState.RenderTarget[0].BlendOpAlpha          = D3D12_BLEND_OP_MAX;
+}
+
 typedef struct d3d_pipeline_s {
   ID3D12RootSignature * root_sign;
   ID3D12PipelineState * pipeline;
 } d3d_pipeline_t;
-static void * new_pipeline(void * ptr, const char * shader, unsigned bufs, unsigned txts) {
+static void * new_pipeline(void * ptr, const char * shader, unsigned bufs, unsigned txts, unsigned sdf_blend) {
   unsigned vss;
   void * vs = d3d_shader(shader, "vert", &vss);
   if (!vs) return NULL;
@@ -281,14 +298,12 @@ static void * new_pipeline(void * ptr, const char * shader, unsigned bufs, unsig
   };
   desc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
   desc.BlendState.RenderTarget[0].BlendEnable           = TRUE;
-  desc.BlendState.RenderTarget[0].SrcBlend              = D3D12_BLEND_SRC_ALPHA;
-  desc.BlendState.RenderTarget[0].DestBlend             = D3D12_BLEND_INV_SRC_ALPHA;
-  desc.BlendState.RenderTarget[0].BlendOp               = D3D12_BLEND_OP_ADD;
-  desc.BlendState.RenderTarget[0].SrcBlendAlpha         = D3D12_BLEND_ONE;
-  desc.BlendState.RenderTarget[0].DestBlendAlpha        = D3D12_BLEND_INV_SRC_ALPHA;
-  desc.BlendState.RenderTarget[0].BlendOpAlpha          = D3D12_BLEND_OP_ADD;
   desc.BlendState.RenderTarget[0].LogicOp               = D3D12_LOGIC_OP_NOOP;
   desc.BlendState.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
+
+  if (sdf_blend) d3d_blend_state_sdf(&desc);
+  else           d3d_blend_state_classic(&desc);
+
   void * pso;
   if (!COM_OK(d3d_device, CreateGraphicsPipelineState, &desc, &IID_ID3D12PipelineState, &pso)) return (d3d_output_errors(), NULL);
 
