@@ -29,8 +29,15 @@ vertex vs_out vs_main(B0 uint vid VID, uint iid IID) {
 }
 
 fragment fs_out fs_main(T1 vs_out vs IN) {
+  float d = SMP(1, vs.frag_pos).r;
+
+  float4 c = float4(0, 0.5, 0, 1);
+  c = mix(c, float4(1, 1, 0, 1), smoothstep(0, 0.8, d));
+  c = mix(c, float4(0, 0, 0.5, 1), step(0.8, d));
+  c = mix(c, float4(1, 1, 1, 1), step(0.99, d));
+
   fs_out res;
-  res.colour = mix(float4(0, 0.5, 0, 1), float4(1, 1, 0, 1), SMP(1, vs.frag_pos));
+  res.colour = c;
   return res;
 }
 
