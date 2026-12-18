@@ -57,10 +57,11 @@ int g3d_frame(const g3d_frame_t * t) {
 
     fnt_layout(&p, "Véi, isso funfou.", -1);
 
-    t->load_buffer(g_buf_glb, &g_glb, sizeof(glb_t));
     t->load_buffer(g_buf_txt, &_fnt_buffer, sizeof(txt_t) * g_txt_len);
     tmp = 0;
   }
+
+  t->load_buffer(g_buf_glb, &g_glb, sizeof(glb_t));
 
   if (tmp < g_txt_len * 5) tmp++;
 
@@ -96,7 +97,6 @@ int g3d_frame(const g3d_frame_t * t) {
 void g3d_resize(unsigned sw, unsigned sh) {
   float asp = (float)sw / (float)sh;
   g_glb.win_sz = (float2) { SCR_RES * asp, SCR_RES };
-  g_txt_len = 0;
 }
 
 void g3d_mouse_move(int x, int y) {}
