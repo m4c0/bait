@@ -18,7 +18,7 @@ struct fs_out {
 vertex vs_out vs_main(B0 uint vid VID, uint iid IID) {
   float2 fp = float2(vid & 1, (vid >> 1) & 1);
 
-  const float r = 10;
+  const float r = 20;
   float2 p0 = b0[iid].a;
   float2 p1 = b0[iid].b;
   float2 aa = min(p0, p1) - r;
@@ -41,7 +41,7 @@ fragment fs_out fs_main(vs_out vs IN) {
   float h = clamp(dot(pa, ba) / dot(ba, ba), 0.f, 1.f);
   float d = length(pa - ba * h);
 
-  d = smoothstep(3, 1, d);
+  d = smoothstep(20, 0, d);
 
   fs_out res;
   res.colour = float4(d, d, d, d);
