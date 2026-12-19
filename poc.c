@@ -36,7 +36,7 @@ static void _fnt_layout(const char * str) {
 
   fnt_pen_t p;
   fnt_pen_new(&p, _fnt_draw, &m);
-  fnt_layout(&p, "Véi, isso funfou.", -1);
+  fnt_layout(&p, str, 1024);
 }
 
 int g3d_init(const g3d_init_t * t) {
