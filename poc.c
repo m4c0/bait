@@ -18,8 +18,30 @@ static g3d_pipeline_t * g_ppl_scr;
 static glb_t g_glb;
 
 static int g_txt_len = 0;
+static int g_buf_txt_loaded = 0;
+
+static txt_t _fnt_buffer[1024];
+static void _fnt_draw(void * ptr, int x1, int y1, int x2, int y2) {
+  if (g_txt_len == 1024) return;
+
+  fnt_metrics_t * m = ptr;
+  int x = -m->min_x + 20;
+  int y = -m->min_y + 20;
+
+  _fnt_buffer[g_txt_len++] = (txt_t) { { x1 + x, y1 + y }, { x2 + x, y2 + y } };
+}
+static void _fnt_layout(const char * str) {
+  fnt_metrics_t m = {0};
+  fnt_metrics(&m, str, 1024);
+
+  fnt_pen_t p;
+  fnt_pen_new(&p, _fnt_draw, &m);
+  fnt_layout(&p, "Véi, isso funfou.", -1);
+}
 
 int g3d_init(const g3d_init_t * t) {
+  _fnt_layout("Véi, isso funfou.");
+
   g_ppl_sdf = t->new_pipeline(t->ptr, "poc-sdf", 1, 0, 1);
   if (!g_ppl_sdf) return 1;
 
@@ -41,24 +63,12 @@ int g3d_init(const g3d_init_t * t) {
 void g3d_deinit(void) {
 }
 
-// TODO: map/unmap equivalent
-static txt_t _fnt_buffer[1024];
-static void _fnt_draw(void * ptr, int x1, int y1, int x2, int y2) {
-  if (g_txt_len == 1024) return;
-  _fnt_buffer[g_txt_len++] = (txt_t) { { x1, y1 }, { x2, y2 } };
-}
 static int tmp = 0;
 int g3d_frame(const g3d_frame_t * t) {
-  if (!g_txt_len) {
-    fnt_pen_t p;
-    fnt_pen_new(&p, _fnt_draw, NULL);
-    p.x = 20;
-    p.y = 100;
-
-    fnt_layout(&p, "Véi, isso funfou.", -1);
-
+  if (!g_buf_txt_loaded) {
     t->load_buffer(g_buf_txt, &_fnt_buffer, sizeof(txt_t) * g_txt_len);
     tmp = 0;
+    g_buf_txt_loaded = 1;
   }
 
   t->load_buffer(g_buf_glb, &g_glb, sizeof(glb_t));
