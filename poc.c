@@ -10,6 +10,7 @@
 
 static g3d_buffer_t   * g_buf_glb;
 static g3d_buffer_t   * g_buf_txt;
+static g3d_buffer_t   * g_buf_txt_glb;
 static g3d_sampler_t  * g_smp_ofs;
 static g3d_texture_t  * g_txt_ofs;
 static g3d_pipeline_t * g_ppl_sdf;
@@ -21,6 +22,8 @@ static int g_txt_len = 0;
 static int g_buf_txt_loaded = 0;
 
 static txt_t _fnt_buffer[1024];
+static unsigned _fnt_str_w;
+static unsigned _fnt_str_h;
 static void _fnt_draw(void * ptr, int x1, int y1, int x2, int y2) {
   if (g_txt_len == 1024) return;
 
@@ -33,6 +36,9 @@ static void _fnt_draw(void * ptr, int x1, int y1, int x2, int y2) {
 static void _fnt_layout(const char * str) {
   fnt_metrics_t m = {0};
   fnt_metrics(&m, str, 1024);
+
+  _fnt_str_w = m.max_x - m.min_x + 40;
+  _fnt_str_h = m.max_y - m.min_y + 40;
 
   fnt_pen_t p;
   fnt_pen_new(&p, _fnt_draw, &m);
@@ -50,6 +56,7 @@ int g3d_init(const g3d_init_t * t) {
 
   g_buf_glb = t->new_buffer(t->ptr, sizeof(glb_t));
   g_buf_txt = t->new_buffer(t->ptr, sizeof(txt_t) * 1024);
+  g_buf_txt_glb = t->new_buffer(t->ptr, sizeof(glb_t));
 
   g_txt_ofs = t->new_texture(t->ptr, 1024, 1024, 1);
   if (!g_txt_ofs) return 1;
@@ -66,6 +73,8 @@ void g3d_deinit(void) {
 static int tmp = 0;
 int g3d_frame(const g3d_frame_t * t) {
   if (!g_buf_txt_loaded) {
+    glb_t txt_sz = { _fnt_str_w, _fnt_str_h };
+    t->load_buffer(g_buf_txt_glb, &txt_sz, sizeof(glb_t));
     t->load_buffer(g_buf_txt, &_fnt_buffer, sizeof(txt_t) * g_txt_len);
     tmp = 0;
     g_buf_txt_loaded = 1;
@@ -81,7 +90,7 @@ int g3d_frame(const g3d_frame_t * t) {
   rnd = (g3d_frame_render_t) {
     .ptr       = t->ptr,
     .pipeline  = g_ppl_sdf,
-    .buffers   = (g3d_buffer_t *[]) { g_buf_txt, 0 },
+    .buffers   = (g3d_buffer_t *[]) { g_buf_txt, g_buf_txt_glb, 0 },
     .samplers  = (g3d_sampler_t *[]) { 0 },
     .textures  = (g3d_texture_t *[]) { 0 },
     .instances = tmp / 5,

@@ -2,8 +2,10 @@
 
 #if HLSL
 StructuredBuffer<txt_t> b0 : register(t0);
+StructuredBuffer<glb_t> b1 : register(t1);
 #endif
 #define B0 B(const device txt_t * b0)
+#define B1 B(const device glb_t * b1)
 
 struct vs_out {
   float2 pp  LOC(0);
@@ -15,7 +17,7 @@ struct fs_out {
   float4 colour TGT(0);
 };
 
-vertex vs_out vs_main(B0 uint vid VID, uint iid IID) {
+vertex vs_out vs_main(B0 B1 uint vid VID, uint iid IID) {
   float2 fp = float2(vid & 1, (vid >> 1) & 1);
 
   const float r = 20;
@@ -25,7 +27,7 @@ vertex vs_out vs_main(B0 uint vid VID, uint iid IID) {
   float2 bb = max(p0, p1) + r;
 
   float2 pp = mix(aa, bb, fp);
-  float2 p = (pp / 1024) * 2 - 1;
+  float2 p = (pp / b1[0].win_sz) * 2 - 1;
 
   vs_out res;
   res.p0 = p0;
