@@ -1,12 +1,12 @@
 #include "poc-common.shd.h"
 
 #if HLSL
-StructuredBuffer<glb_t> b0 : register(t0);
+StructuredBuffer<scr_glb_t> b0 : register(t0);
 
 Texture2D<float4> t1 : register(t1);
 SamplerState      s1 : register(s1);
 #endif
-#define B0 B(const device glb_t * b0)
+#define B0 B(const device scr_glb_t * b0)
 #define T1 B(texture2d<float> t1 [[texture(0)]]) B(sampler s1 [[sampler(0)]])
 
 struct vs_out {

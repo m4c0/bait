@@ -54,7 +54,7 @@ int g3d_init(const g3d_init_t * t) {
   g_ppl_scr = t->new_pipeline(t->ptr, "poc-scr", 1, 1, 0);
   if (!g_ppl_scr) return 1;
 
-  g_buf_glb = t->new_buffer(t->ptr, sizeof(sdf_glb_t));
+  g_buf_glb = t->new_buffer(t->ptr, sizeof(scr_glb_t));
   g_buf_txt = t->new_buffer(t->ptr, sizeof(sdf_ins_t) * 1024);
   g_buf_txt_glb = t->new_buffer(t->ptr, sizeof(sdf_glb_t));
 
@@ -80,7 +80,7 @@ int g3d_frame(const g3d_frame_t * t) {
     g_buf_txt_loaded = 1;
   }
 
-  t->load_buffer(g_buf_glb, &g_glb, sizeof(sdf_glb_t));
+  t->load_buffer(g_buf_glb, &g_glb, sizeof(scr_glb_t));
 
   if (tmp < g_txt_len * 5) tmp++;
 

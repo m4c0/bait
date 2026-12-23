@@ -2,7 +2,7 @@
 
 typedef struct {
   float2 win_sz;
-} glb_t;
+} scr_glb_t;
 
 typedef struct {
   float2 win_sz;
