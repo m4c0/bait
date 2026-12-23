@@ -90,7 +90,7 @@ int g3d_frame(const g3d_frame_t * t) {
   rnd = (g3d_frame_render_t) {
     .ptr       = t->ptr,
     .pipeline  = g_ppl_sdf,
-    .buffers   = (g3d_buffer_t *[]) { g_buf_txt, g_buf_txt_glb, 0 },
+    .buffers   = (g3d_buffer_t *[]) { g_buf_txt_glb, g_buf_txt, 0 },
     .samplers  = (g3d_sampler_t *[]) { 0 },
     .textures  = (g3d_texture_t *[]) { 0 },
     .instances = tmp / 5,
