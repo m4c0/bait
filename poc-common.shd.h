@@ -3,7 +3,11 @@
 typedef struct {
   float2 win_sz;
 } glb_t;
+
+typedef struct {
+  float2 win_sz;
+} sdf_glb_t;
 typedef struct {
   float2 a;
   float2 b;
-} txt_t;
+} sdf_ins_t;

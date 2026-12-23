@@ -1,11 +1,11 @@
 #include "poc-common.shd.h"
 
 #if HLSL
-StructuredBuffer<txt_t> b0 : register(t0);
-StructuredBuffer<glb_t> b1 : register(t1);
+StructuredBuffer<sdf_ins_t> b0 : register(t0);
+StructuredBuffer<sdf_glb_t> b1 : register(t1);
 #endif
-#define B0 B(const device txt_t * b0)
-#define B1 B(const device glb_t * b1)
+#define B0 B(const device sdf_ins_t * b0)
+#define B1 B(const device sdf_glb_t * b1)
 
 struct vs_out {
   float2 pp  LOC(0);
